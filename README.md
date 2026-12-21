@@ -1,77 +1,61 @@
-# 🏏 IPL Cricket Performance Analytics (2008–2023)
+# CricIntel — IPL Cricket Analytics & Strategy Intelligence
 
-> A comprehensive data analytics project exploring 16 seasons of Indian Premier League cricket — covering batting trends, bowling efficiency, team dominance, toss strategy, and venue patterns.
-
----
-
-## 📌 Why IPL?
-
-IPL is one of the world's richest sports datasets — granular ball-by-ball records across 900+ matches. It's a perfect playground for data analysis: rich in structure, familiar to Indian audiences, and full of actionable insights for team management and broadcasters alike.
+> A full-stack historical IPL ball-by-ball analytics, phase-strategy, batter-vs-bowler matchup, DuckDB SQL, and time-aware win-prediction platform built with **FastAPI**, **DuckDB**, **SciPy**, **Scikit-learn**, and **React + TypeScript**.
 
 ---
 
-## 🎯 Analyses Performed
+## Problem Statement & Differentiation
 
-| Analysis | Key Question |
-|----------|-------------|
-| Season-wise scoring trends | Are teams scoring more runs year-on-year? |
-| Top Batsmen (runs + strike rate) | Who are the most impactful batsmen? |
-| Top Bowlers (wickets + economy) | Which bowlers are most economical and effective? |
-| Team win percentages | Which franchises dominate overall? |
-| Toss decision analysis | Does winning the toss actually help? |
-| Phase-wise strike rates | How does batting tempo shift (PP / Middle / Death)? |
-| Venue analysis | Which grounds produce the highest-scoring games? |
+T20 cricket strategy hinges on phase tempo (Powerplay vs. Middle vs. Death overs), venue chase bias, and individual batter-vs-bowler matchups. Rather than relying on static charts or synthetic coin-flip data, **CricIntel** ingests **295,732 official Cricsheet ball-by-ball deliveries** across **1,237+ IPL matches** to deliver:
+- **Season & Phase Tempo Analytics:** Run rate, strike rate, dot-ball %, boundary %, and wicket frequency across Powerplay (1–6), Middle (7–15), and Death (16–20) overs.
+- **Batter-vs-Bowler Matchup Engine:** Head-to-head balls faced, runs, dismissals, strike rate, and dot-ball % across overall and phase splits.
+- **Venue & Statistical Hypothesis Lab:** Exact Binomial Test on chasing vs. defending win proportions and Kruskal-Wallis H-tests across match phases.
+- **Time-Aware Chase Win ML:** Chronological season-split (`2007–2022` train / `2023–2026` test) predicting 2nd-innings chase win probability after Over 6 without future target leakage.
+- **Sandboxed DuckDB SQL Workspace:** Read-only `SELECT`/`WITH` queries over `deliveries` and `matches` tables.
 
----
-
-## 🛠️ Tech Stack
-
-| Tool | Purpose |
-|------|---------|
-| Python 3.10+ | Core language |
-| Pandas & NumPy | Data aggregation |
-| Matplotlib & Seaborn | 6-panel static dashboard |
-| Plotly | Interactive season-by-team trend chart |
+*(Differentiated from `royal-edge-cricket-intelligence`, which focuses on IPL 2027 auction valuation and BPRI/BOWPRI pressure rankings.)*
 
 ---
 
-## 📁 Project Structure
+## Observed Results (Official Cricsheet IPL Open Data)
 
+- **Scale:** `295,732` deliveries across `1,237` two-innings matches (`401,738` total runs, `15,779` sixes, `34,447` fours)
+- **Avg 1st Innings Score:** `168.9` | **Chasing Win Rate (Decided Matches):** `53.4%` (`652/1,221`, Exact Binomial `p = 0.0189`)
+- **Phase Scoring Rates:**
+  - **Powerplay (1–6):** `8.09` RPO (`46.2%` dot-ball rate, `20.4%` boundary rate)
+  - **Middle (7–15):** `7.95` RPO (`31.8%` dot-ball rate, `14.3%` boundary rate)
+  - **Death (16–20):** `10.06` RPO (`167.7` strike rate, `11.9` balls/wicket)
+- **Time-Aware Chase Win ML (Train: `2007–2022`, `948` matches | Test: `2023–2026`, `289` matches):**
+  - **Logistic Regression (Baseline):** **ROC-AUC `0.8518`**, Accuracy `72.32%`, F1 `0.6875`, Brier `0.1726`
+  - **Random Forest:** ROC-AUC `0.8373`, Accuracy `74.74%`, F1 `0.7402`, Brier `0.1710`
+
+---
+
+## Dataset & License
+
+- **Source:** [Cricsheet.org IPL CSV2](https://cricsheet.org/downloads/ipl_csv2.zip) (fetched locally via `scripts/download_dataset.py`; raw CSV excluded from Git).
+- **License:** Open Data Commons Attribution / ODbL (Cricsheet).
+
+---
+
+## Setup & Execution (Windows)
+
+```powershell
+git clone https://github.com/Chakrisanapala/ipl-data-analysis.git
+cd ipl-data-analysis
+.\scripts\setup.ps1
+.\scripts\run_app.ps1
 ```
-project3_ipl_analytics/
-├── ipl_analytics.py         # Main analysis
-├── requirements.txt
-├── README.md
-└── output/
-    ├── ipl_dashboard.png      # 6-panel static dashboard
-    └── ipl_interactive.html   # Interactive Plotly chart
+Open **http://127.0.0.1:8000** in your browser.
+
+---
+
+## Testing
+
+```powershell
+.\.venv\Scripts\ruff.exe check backend tests
+.\.venv\Scripts\pytest.exe -v
+cd frontend && npm run build
 ```
 
----
-
-## 🚀 How to Run
-
-```bash
-git clone https://github.com/chakradhar-sanapala/ipl-cricket-analytics
-cd ipl-cricket-analytics
-pip install -r requirements.txt
-python ipl_analytics.py
-```
-
----
-
-## 📊 Key Findings
-
-- **Fielding first** after winning the toss wins ~55% of matches — a clear strategic advantage
-- **Death overs** show the highest strike rates (~148+), underlining the importance of finishers
-- **Mumbai Indians & Chennai Super Kings** consistently lead win percentages across seasons
-- Average match scores have **risen by ~15 runs/innings** over 16 seasons — reflecting evolving T20 tactics
-- Top 5 batsmen account for **~30% of all IPL runs** — dominance concentrated at the top
-
----
-
-## 🔗 Dataset
-
-Synthetic dataset modelled to match real IPL statistics. For real data, use:
-- [IPL Dataset on Kaggle](https://www.kaggle.com/datasets/patrickb1912/ipl-complete-dataset-20082020)
-- Load `matches.csv` and `deliveries.csv` and update the DataFrame construction accordingly.
+See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) for architecture and interview talking points.
